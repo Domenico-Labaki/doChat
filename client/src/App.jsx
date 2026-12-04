@@ -7,11 +7,26 @@ import Chat from './components/Chat';
 function App() {
   const [user, setUser] = useState(null);
   const [documentId, setDocumentId] = useState(null);   // the active uploaded document 
+  const [documentTitle, setDocumentTitle] = useState('');
+
   useEffect(() => {                                       // on load, ask "who am I?" 
     fetch('/api/me', { credentials: 'include' })
       .then((r) => r.json())
       .then((data) => setUser(data.user));
   }, []);
+
+  // after login (including after a reload), re-select the most recent document so its chat history loads 
+  useEffect(() => {
+    if (!user) return;
+    fetch('/api/documents', { credentials: 'include' })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.documents.length) {
+          setDocumentId(data.documents[0].id);
+          setDocumentTitle(data.documents[0].title);   // ADDED: remember the title for the uploader 
+        }
+      });
+  }, [user]);
 
   async function logout() {
     await fetch('/api/logout', { method: 'POST', credentials: 'include' });
@@ -22,7 +37,7 @@ function App() {
     return (
       <main>
         <p>Hi, {user.name}! <button onClick={logout}>Log out</button></p>
-        <Uploader onUploaded={setDocumentId} />
+        <Uploader onUploaded={setDocumentId} currentTitle={documentTitle} />
         <Chat documentId={documentId} />
       </main>
     );
