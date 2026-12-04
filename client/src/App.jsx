@@ -8,11 +8,12 @@ function App() {
   const [user, setUser] = useState(null);
   const [documentId, setDocumentId] = useState(null);   // the active uploaded document 
   const [documentTitle, setDocumentTitle] = useState('');
+  const [registrationOpen, setRegistrationOpen] = useState(true);
 
   useEffect(() => {                                       // on load, ask "who am I?" 
     fetch('/api/me', { credentials: 'include' })
       .then((r) => r.json())
-      .then((data) => setUser(data.user));
+      .then((data) => { setUser(data.user); setRegistrationOpen(data.registrationOpen); }); 
   }, []);
 
   // after login (including after a reload), re-select the most recent document so its chat history loads 
@@ -45,7 +46,7 @@ function App() {
   return (                                                // LOGGED OUT: the forms 
     <main>
       <h2>Create an account</h2>
-      <RegisterForm onLoggedIn={setUser} />
+      <RegisterForm onLoggedIn={setUser} disabled={!registrationOpen} /> 
       <h2>Or log in</h2>
       <LoginForm onLoggedIn={setUser} />
     </main>
